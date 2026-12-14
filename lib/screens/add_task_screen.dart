@@ -21,6 +21,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   int duration = 25;
   DateTime? startDate;
   DateTime? deadline;
+  bool saving = false;
 
   static const durations = [5, 10, 15, 25, 30, 45, 60, 90];
 
@@ -102,130 +103,140 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   }
 
   Future<void> save() async {
-    if (!keyForm.currentState!.validate()) return;
-    if (deadline != null || startDate != null) {
-      // Needed on Android 13+ so start/deadline reminders can show up.
-      await NotificationService().requestPermission();
-    }
-    if (!mounted) return;
-    await context.read<TaskProvider>().addTask(
-      Task(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        title: title.text.trim(),
-        description: desc.text.trim(),
-        priority: priority,
-        durationMinutes: duration,
-        startDate: startDate,
-        deadline: deadline,
-        verificationType: verification,
-      ),
+    if (saving || !keyForm.currentState!.validate()) return;
+    final provider = context.read<TaskProvider>();
+    final task = Task(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      title: title.text.trim(),
+      description: desc.text.trim(),
+      priority: priority,
+      durationMinutes: duration,
+      startDate: startDate,
+      deadline: deadline,
+      verificationType: verification,
     );
-    if (mounted) Navigator.pop(context);
+    setState(() => saving = true);
+    try {
+      if (deadline != null || startDate != null) {
+        await NotificationService().requestPermission();
+      }
+      await provider.addTask(task);
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text(
+              'Could not save task on this phone. Free some space and try again.'),
+        ));
+      }
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
   }
 
   Widget _sectionLabel(String text) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-  );
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+      );
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Create task')),
-    body: Form(
-      key: keyForm,
-      child: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          TextFormField(
-            controller: title,
-            decoration: const InputDecoration(labelText: 'Task title'),
-            validator: (v) =>
-                v == null || v.trim().isEmpty ? 'Enter a task' : null,
-          ),
-          const SizedBox(height: 20),
-          TextFormField(
-            controller: desc,
-            maxLines: 3,
-            decoration: const InputDecoration(labelText: 'Description'),
-          ),
-          const SizedBox(height: 28),
-          _sectionLabel('Priority'),
-          SegmentedSelector<String>(
-            options: const ['Low', 'Medium', 'High'],
-            value: priority,
-            labelBuilder: (v) => v,
-            onChanged: (v) => setState(() => priority = v),
-          ),
-          const SizedBox(height: 24),
-          _sectionLabel('Focus duration'),
-          SegmentedSelector<int>(
-            options: durations,
-            value: duration,
-            labelBuilder: (v) => '$v min',
-            onChanged: (v) => setState(() => duration = v),
-          ),
-          const SizedBox(height: 24),
-          _sectionLabel('Completion verification'),
-          SegmentedSelector<String>(
-            options: const ['Photo', 'Timer', 'Manual'],
-            value: verification,
-            labelBuilder: (v) => v,
-            onChanged: (v) => setState(() => verification = v),
-          ),
-          const SizedBox(height: 28),
-          Row(
+        appBar: AppBar(title: const Text('Create task')),
+        body: Form(
+          key: keyForm,
+          child: ListView(
+            padding: const EdgeInsets.all(20),
             children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: pickStart,
-                  icon: const Icon(Icons.play_circle_outline, size: 18),
-                  label: Text(
-                    startDate == null
-                        ? 'Set a start (date & time)'
-                        : 'Starts ${DateFormat.yMMMd().add_jm().format(startDate!)}',
+              TextFormField(
+                controller: title,
+                decoration: const InputDecoration(labelText: 'Task title'),
+                validator: (v) =>
+                    v == null || v.trim().isEmpty ? 'Enter a task' : null,
+              ),
+              const SizedBox(height: 20),
+              TextFormField(
+                controller: desc,
+                maxLines: 3,
+                decoration: const InputDecoration(labelText: 'Description'),
+              ),
+              const SizedBox(height: 28),
+              _sectionLabel('Priority'),
+              SegmentedSelector<String>(
+                options: const ['Low', 'Medium', 'High'],
+                value: priority,
+                labelBuilder: (v) => v,
+                onChanged: (v) => setState(() => priority = v),
+              ),
+              const SizedBox(height: 24),
+              _sectionLabel('Focus duration'),
+              SegmentedSelector<int>(
+                options: durations,
+                value: duration,
+                labelBuilder: (v) => '$v min',
+                onChanged: (v) => setState(() => duration = v),
+              ),
+              const SizedBox(height: 24),
+              _sectionLabel('Completion verification'),
+              SegmentedSelector<String>(
+                options: const ['Photo', 'Timer', 'Manual'],
+                value: verification,
+                labelBuilder: (v) => v,
+                onChanged: (v) => setState(() => verification = v),
+              ),
+              const SizedBox(height: 28),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: pickStart,
+                      icon: const Icon(Icons.play_circle_outline, size: 18),
+                      label: Text(
+                        startDate == null
+                            ? 'Set a start (date & time)'
+                            : 'Starts ${DateFormat.yMMMd().add_jm().format(startDate!)}',
+                      ),
+                    ),
                   ),
+                  if (startDate != null)
+                    IconButton(
+                      onPressed: () => setState(() => startDate = null),
+                      icon: const Icon(Icons.close, size: 18),
+                      tooltip: 'Clear start',
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: pickDeadline,
+                      icon: const Icon(Icons.event_outlined, size: 18),
+                      label: Text(
+                        deadline == null
+                            ? 'Set a deadline (date & time)'
+                            : DateFormat.yMMMd().add_jm().format(deadline!),
+                      ),
+                    ),
+                  ),
+                  if (deadline != null)
+                    IconButton(
+                      onPressed: () => setState(() => deadline = null),
+                      icon: const Icon(Icons.close, size: 18),
+                      tooltip: 'Clear deadline',
+                    ),
+                ],
+              ),
+              const SizedBox(height: 32),
+              FilledButton(
+                onPressed: saving ? null : save,
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Text(saving ? 'Saving on device...' : 'Create task'),
                 ),
               ),
-              if (startDate != null)
-                IconButton(
-                  onPressed: () => setState(() => startDate = null),
-                  icon: const Icon(Icons.close, size: 18),
-                  tooltip: 'Clear start',
-                ),
             ],
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: pickDeadline,
-                  icon: const Icon(Icons.event_outlined, size: 18),
-                  label: Text(
-                    deadline == null
-                        ? 'Set a deadline (date & time)'
-                        : DateFormat.yMMMd().add_jm().format(deadline!),
-                  ),
-                ),
-              ),
-              if (deadline != null)
-                IconButton(
-                  onPressed: () => setState(() => deadline = null),
-                  icon: const Icon(Icons.close, size: 18),
-                  tooltip: 'Clear deadline',
-                ),
-            ],
-          ),
-          const SizedBox(height: 32),
-          FilledButton(
-            onPressed: save,
-            child: const Padding(
-              padding: EdgeInsets.all(14),
-              child: Text('Create task'),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }

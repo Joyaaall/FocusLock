@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// FocusLock's palette: a dim instrument panel with one warm signal color
 /// standing in for the indicator lamp that lights up while a session is
@@ -18,12 +17,10 @@ class AppColors {
   static const alert = Color(0xFFE2604F); // errors, destructive actions
 }
 
-/// Two families doing clearly different jobs: Big Shoulders Display is the
-/// condensed, stamped-metal face used for headings, the wordmark, and the
-/// focus countdown; IBM Plex Sans carries everything you actually read.
+/// Use platform fonts so first launch works without network font downloads.
 TextTheme _buildTextTheme() {
-  final display = GoogleFonts.bigShouldersDisplayTextTheme();
-  final body = GoogleFonts.ibmPlexSansTextTheme();
+  final display = ThemeData.dark().textTheme;
+  final body = ThemeData.dark().textTheme;
 
   return TextTheme(
     displayLarge: display.displayLarge?.copyWith(
@@ -61,15 +58,19 @@ TextTheme _buildTextTheme() {
       color: AppColors.paper,
       fontSize: 16,
     ),
-    bodyLarge: body.bodyLarge?.copyWith(color: AppColors.paper, fontSize: 16, height: 1.4),
-    bodyMedium: body.bodyMedium?.copyWith(color: AppColors.ash, fontSize: 14, height: 1.4),
-    bodySmall: body.bodySmall?.copyWith(color: AppColors.ash, fontSize: 12.5, height: 1.3),
+    bodyLarge: body.bodyLarge
+        ?.copyWith(color: AppColors.paper, fontSize: 16, height: 1.4),
+    bodyMedium: body.bodyMedium
+        ?.copyWith(color: AppColors.ash, fontSize: 14, height: 1.4),
+    bodySmall: body.bodySmall
+        ?.copyWith(color: AppColors.ash, fontSize: 12.5, height: 1.3),
     labelLarge: body.labelLarge?.copyWith(
       fontWeight: FontWeight.w600,
       color: AppColors.paper,
       fontSize: 14,
     ),
-    labelMedium: body.labelMedium?.copyWith(color: AppColors.ash, fontSize: 12.5),
+    labelMedium:
+        body.labelMedium?.copyWith(color: AppColors.ash, fontSize: 12.5),
     labelSmall: body.labelSmall?.copyWith(color: AppColors.ash, fontSize: 11.5),
   );
 }
@@ -81,7 +82,6 @@ ThemeData buildAppTheme() {
     useMaterial3: true,
     brightness: Brightness.dark,
     scaffoldBackgroundColor: AppColors.graphite,
-    fontFamily: GoogleFonts.ibmPlexSans().fontFamily,
     textTheme: textTheme,
     colorScheme: const ColorScheme.dark(
       surface: AppColors.panel,
@@ -156,7 +156,8 @@ ThemeData buildAppTheme() {
       ),
     ),
     iconTheme: const IconThemeData(color: AppColors.paper),
-    dividerTheme: const DividerThemeData(color: AppColors.hairline, thickness: 1, space: 1),
+    dividerTheme: const DividerThemeData(
+        color: AppColors.hairline, thickness: 1, space: 1),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: AppColors.signal,
       foregroundColor: AppColors.graphite,

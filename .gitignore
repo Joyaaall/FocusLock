@@ -31,6 +31,8 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+/android/build/
+**/.gradle/
 /coverage/
 
 # Symbolication related
@@ -53,11 +55,23 @@ app.*.map.json
 key.properties
 android/local.properties
 
-# Firebase config (uncomment if the repo is or will be public)
-# android/app/google-services.json
-# lib/firebase_options.dart
+# Local machine configuration and cloud credentials (never commit)
+scripts/dev-env.local.cmd
+**/local.properties
+**/google-services.json
+**/GoogleService-Info.plist
+**/firebase_options.dart
+.env
+.env.*
+!.env.example
+
+# Built packages and signing material
+*.apk
+*.aab
+*.p12
+*.pfx
+*.pem
 
 # Misc
 *.zip
 *.7z
-.envlib/firebase_options.dart 

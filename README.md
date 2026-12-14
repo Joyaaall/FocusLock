@@ -1,131 +1,103 @@
-<p align="center">
-  <img src="assets/focuslock_logo_horizontal.png" alt="FocusLock" width="480">
-</p>
+# FocusLock Offline
 
-<p align="center"><b>Start. Stay. Finish.</b></p>
+An Android, local-first task-and-photo prototype that forms the foundation of a chore-game app. Built with Flutter and native Kotlin, based on [Kyeom-1/FocusLock](https://github.com/Kyeom-1/FocusLock).
 
-# FocusLock
+> **Prototype safety:** Leave Accessibility/app blocking disabled while testing this storage milestone. The inherited blocker does not yet have the planned emergency-exit and expiry safeguards.
 
-FocusLock is a Flutter productivity app that helps you actually finish what you plan to do. You schedule a task with a start time, a focus duration and an optional deadline. When it is time, the app notifies you, locks you into a focus session with distracting apps blocked, and only lets you out once you prove the task is done.
+## What works
 
-Built for the University of Mindanao IT Professional Track 5 project requirement (IT14/L).
+- Create tasks without signing in or configuring a backend.
+- Save tasks across app restarts in private on-device storage.
+- Capture a completion photo and retain a persistent private copy.
+- Complete tasks manually and view saved proof photos in History.
+- Use the core task/photo flow without internet access.
+- Report save failures without publishing an unsaved completion.
 
-## Features
+Photos are **self-confirmed evidence, not AI-verified proof**. The application no longer uses Firebase, Google sign-in, Cloudinary uploads, or runtime font downloads. The tested release APK does not request Android's Internet permission.
 
-- **Task planning**: title, focus duration, start date and time, optional deadline and priority.
-- **Start-time notification**: you are notified at the exact start time you set.
-- **Deadline reminders**: 1 hour before, 10 minutes before, and at the deadline.
-- **Locked focus mode**: no exit button, no pause, and back navigation is disabled. The only way out is finishing the task.
-- **App blocking**: the apps you pick in Settings are restricted during a session (Android).
-- **Proof of completion**: take a photo, upload it, and only then is the lock released.
-- **Survives closing the app**: the timer runs from a saved end time. Reopening the app, even after it was swiped away, returns you to the countdown.
-- **Accounts and cloud sync**: sign in with email or Google; tasks and proof are stored per user.
-- **History** of completed tasks.
+## Requirements
 
-## Tech stack
+- Flutter **3.50.3** (Dart bundled with Flutter).
+- Android SDK, platform/build tools for API **36**, and NDK **28.2.13676358**.
+- JDK **21** for the Android build.
+- A physical Android phone with USB debugging enabled. No emulator is required.
 
-| Area | Technology |
-|---|---|
-| Framework | Flutter (Dart) |
-| State management | `provider` |
-| Auth | Firebase Authentication (email and Google sign-in) |
-| Database | Cloud Firestore |
-| File storage | Firebase Storage (proof photos) |
-| Local storage | `shared_preferences` (active focus session) |
-| Formatting | `intl` |
-| Native Android (Kotlin) | App blocking, alarm-based reminders, timer notification, via platform channels |
+The Android project uses AGP 9.3.1, Kotlin 2.4.20, and Gradle 9.5.0. Use `flutter doctor -v` to validate your local setup. Other toolchain versions have not been verified for this checkout.
 
-## Project structure
+## Quick start
 
-```
-lib/
-  main.dart                 App entry, Firebase init and providers
-  app.dart                  App shell, auth gate, focus-session restore
-  models/                   Task model
-  providers/                Auth, Task, Focus and BlockedApps state
-  services/                 Auth, Firestore, notifications, camera, app blocker
-  screens/                  Login, Home, Add Task, Focus, Proof, History, Settings
-  widgets/                  TaskCard, FocusDial, ProgressCard
-  theme/                    App colors and theme
-android/app/src/main/kotlin/ Native Android code (blocker, reminders)
-assets/                     App icon, splash and logo images
-```
+Run these commands from the repository root:
 
-## Getting started
-
-### Prerequisites
-
-- [Flutter SDK](https://docs.flutter.dev/get-started/install)
-- Android Studio or the Android SDK, plus a physical Android device (app blocking and alarms are best tested on a real phone)
-- A Firebase project
-
-### 1. Clone and install
-
-```bash
-git clone https://github.com/YOUR-USERNAME/focuslock.git
-cd focuslock
+```sh
 flutter pub get
+flutter test
+flutter analyze --no-fatal-infos
+flutter devices
+flutter run -d YOUR_DEVICE_ID
 ```
 
-### 2. Set up Firebase
+No Firebase project, API key, cloud account, or environment secret is required.
 
-1. Create a project in the [Firebase console](https://console.firebase.google.com).
-2. Add an Android app using this project's `applicationId` (see `android/app/build.gradle`).
-3. Enable **Authentication** (Email/Password and Google), **Cloud Firestore** and **Storage**.
-4. Download `google-services.json` and put it in `android/app/`.
-5. Generate `lib/firebase_options.dart` with the FlutterFire CLI:
+### Build an ARM64 APK
 
-   ```bash
-   dart pub global activate flutterfire_cli
-   flutterfire configure
-   ```
-
-### 3. Add your SHA fingerprints (needed for Google sign-in)
-
-Get the debug fingerprints:
-
-```bash
-cd android
-gradlew signingReport
+```sh
+flutter build apk --release --target-platform android-arm64
+adb -s YOUR_DEVICE_ID install -r build/app/outputs/flutter-apk/app-release.apk
 ```
 
-In Firebase, go to Project settings, then your Android app, then **Add fingerprint**. Add the debug **SHA-1** and **SHA-256**, then re-download `google-services.json`. Every machine or keystore you build on needs its own fingerprint added.
+The release build currently uses the local debug signing key for sideload testing. It is **not configured for Play Store distribution**. Select a different target for a non-ARM64 device.
 
-### 4. Run
+### Windows development shell
 
-```bash
-flutter clean
-flutter run
+If Flutter and Java are already on PATH, use your existing terminal. Alternatively:
+
+1. Copy `scripts/dev-env.example.cmd` to `scripts/dev-env.local.cmd`.
+2. Set your local SDK/JDK paths in the copied file.
+3. Open `scripts/dev-shell.cmd`.
+
+The local environment file and generated Android `local.properties` are ignored by Git. The environment file for the current laptop is already configured, but it must not be committed.
+
+## Tests and checks
+
+```sh
+flutter test
+flutter analyze --no-fatal-infos
+git diff --check
 ```
 
-### App icon and splash (optional)
+Tests cover local persistence, serialized writes, failed/corrupt/interrupted storage, UTF-8 recovery, photo ownership and cleanup, completion, bootstrap, and offline history views. Widget camera tests use an explicitly injected fixture; they do not replace real-camera testing.
 
-The logo files are in `assets/`. To regenerate the launcher icon and splash screen:
+The current Flutter SDK reports framework deprecation **info** messages. `--no-fatal-infos` allows those while retaining failures on warnings and errors. A GitHub Actions workflow is included for tests and analysis; it has not been run on a remote repository yet.
 
-```bash
-dart run flutter_launcher_icons
-dart run flutter_native_splash:create
+For manual phone checks, storage behavior, and limitations, read [OFFLINE_README.md](OFFLINE_README.md).
+
+## Project layout
+
+```text
+lib/
+  models/        Task and app-selection models
+  providers/     Local task state and existing focus/blocking state
+  screens/       Task, focus, proof, history, and settings UI
+  services/      Local repository, photo storage, camera, native channels
+  widgets/       Reusable UI
+android/         Native Android blocking and notifications
+test/            Automated tests
+scripts/         Portable development shell and local-config example
+docs/upstream/   Original upstream README, retained for attribution
 ```
 
-## How to use
+## Not implemented yet
 
-1. Sign in.
-2. Tap **+** to create a task. Set a title, focus duration, and a start time and deadline if you want reminders.
-3. Choose the apps to block in **Settings**.
-4. At the start time you get a notification. Open the app and start the task.
-5. Work until you are done. You cannot exit or pause.
-6. Tap **I finished the task**, confirm, take a photo of your finished work, and tap **Confirm Completion**. The lock is released.
+- AI before/after comparison or automatic cleaning approval.
+- The Desk Goblin, XP, restored game rooms, or other game rewards.
+- A picker for every installed app; the inherited app list is still fixed.
+- New blocker safety, session expiry, or reliable active-session restoration.
+- Cloud sync, export, or additional app-level file encryption.
 
-## Known limitations
+Uninstalling or clearing app storage removes local tasks and photos. If Android terminates the app during camera capture, reopen the task and take a fresh photo; unidentified abandoned captures are not assigned to another task.
 
-- Android only: app blocking and the reminder alarms use native Android code.
-- Reminders use `setAndAllowWhileIdle`, so Android's battery saver can delay them by a few minutes. Exact alarms would need an extra permission.
-- If the app is force-stopped or the phone restarts mid-session, the timer and lock screen come back when the app is opened, but native blocking in between depends on the blocker service.
-- Photo proof is trust-based; the app does not analyze the image.
+## GitHub handoff and attribution
 
-## Security
+This is a **local repository**, not a published GitHub project. `upstream` points to the original repository; no personal `origin` has been configured. See [GITHUB_HANDOFF.md](GITHUB_HANDOFF.md) for publishing steps.
 
-`google-services.json` and `firebase_options.dart` contain Firebase project identifiers. Keep the repository private, or add them to `.gitignore` and restrict your API keys in the Google Cloud console. Never commit release keystores (`*.jks`, `key.properties`).
-
-
-a
+**Upstream reuse/distribution permission is unresolved because no license was found in the inspected upstream checkout.** No license has been invented or assigned to the original code. Resolve that permission before public publication or redistribution. See [ATTRIBUTION.md](ATTRIBUTION.md).
