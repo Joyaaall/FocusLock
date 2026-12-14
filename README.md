@@ -1,113 +1,111 @@
-# FocusLock Offline
+# FocusLock
 
-> **Prototype safety:** Leave Accessibility/app blocking disabled while testing this storage milestone. The inherited blocker does not yet have the planned emergency-exit and expiry safeguards.
+### Finish your task before returning to distracting apps.
 
-## What works
+FocusLock is an offline Android app that connects everyday tasks with focused work sessions. Users create a task, choose a duration, and restrict selected distracting apps while they work. For tasks that use photo completion, they capture a photo before marking the task finished.
 
-- Create tasks without signing in or configuring a backend.
-- Save tasks across app restarts in private on-device storage.
-- Capture a completion photo and retain a persistent private copy.
-- Complete tasks manually and view saved proof photos in History.
-- Use the core task/photo flow without internet access.
-- Report save failures without publishing an unsaved completion.
+The goal is simple: help someone follow through on “I’ll clean my room” instead of losing the next half hour to their phone.
 
-Photos are **self-confirmed evidence, not AI-verified proof**. The application no longer uses Firebase, Google sign-in, Cloudinary uploads, or runtime font downloads. The tested release APK does not request Android's Internet permission.
+## The problem
+
+A checklist records what we intend to do. A timer records how much time has passed. Neither necessarily changes what happens when we open a distracting app.
+
+FocusLock brings task planning, app restrictions, and a completion record into one flow. It is designed for ordinary tasks such as cleaning a desk, organizing books, or finishing a study session.
+
+## How it works
+
+1. **Create a task.** Add a title, description, priority, and focus duration.
+2. **Choose distractions.** Select apps from the supported blocking list.
+3. **Start the session.** The countdown begins, and the accessibility-based blocker restricts selected apps when permission is enabled.
+4. **Do the task.** Opening a restricted app returns the user to the home screen with a reminder.
+5. **Record completion.** For a Photo task, take and accept a photo, then confirm completion.
+6. **Review progress.** Completed tasks and saved photos appear in History.
+
+### Example
+
+Create a task called **“Clean my desk”**, choose a 25-minute session, and select YouTube and Instagram as distractions. After cleaning, take a completion photo and confirm. FocusLock saves the result locally and ends the session’s restrictions.
+
+## Current features
+
+- Task creation with priority and duration settings.
+- A visible focus countdown.
+- Optional app restrictions through Android Accessibility access.
+- Photo-based, self-confirmed completion.
+- Local task and photo storage that persists across app restarts.
+- Completed-task history and daily progress.
+- A core workflow that does not require an account, backend, or internet connection.
+
+The current blocking list contains **TikTok, Facebook, Instagram, YouTube, and Reddit**.
+
+## Why a completion photo?
+
+A photo gives the user a record of what they finished and adds a deliberate step before leaving the session.
+
+**The current app does not use AI to evaluate photos.** Completion is self-confirmed; a submitted image is not independent proof that the task was completed.
+
+## Privacy and offline use
+
+Tasks and proof photos stay in the app’s private storage on the device. FocusLock does not upload them to Firebase, Cloudinary, or an AI service.
+
+Users do not need to create an account or provide an API key. Clearing app storage or uninstalling the app removes the saved data.
 
 ## Screenshots
 
-Real-device screenshots supplied by the tester. Status/navigation bars were cropped, and the restriction notice is shown without the personal home screen or calendar. These images document the UI; they do not establish every persistence or safety acceptance check.
-
 <table>
-  <tr><th>Dashboard</th><th>Task list</th></tr>
   <tr>
-    <td><img src="docs/screenshots/dashboard.png" alt="Offline dashboard with completed tasks" width="260"></td>
-    <td><img src="docs/screenshots/task-list.png" alt="A pending clean-the-room task" width="260"></td>
+    <th>Task dashboard</th>
+    <th>Create a task</th>
   </tr>
-  <tr><th>Create a task</th><th>Focus session</th></tr>
   <tr>
-    <td><img src="docs/screenshots/create-task.png" alt="Task creation with priority, duration, and photo evidence options" width="260"></td>
-    <td><img src="docs/screenshots/focus-session.png" alt="Active focus countdown for the cleaning task" width="260"></td>
+    <td><img src="docs/screenshots/task-list.png" width="260" alt="FocusLock task dashboard"></td>
+    <td><img src="docs/screenshots/create-task.png" width="260" alt="Task creation screen"></td>
+  </tr>
+  <tr>
+    <th>Focus session</th>
+    <th>App selection</th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/focus-session.png" width="260" alt="Active focus session"></td>
+    <td><img src="docs/screenshots/settings.png" width="260" alt="Supported distraction apps"></td>
   </tr>
 </table>
 
-### Hardcoded app selection
+### Restriction reminder
 
-<img src="docs/screenshots/settings.png" alt="Settings with the five fixed distraction-app options" width="300">
+<img src="docs/screenshots/blocking-notice.png" width="575" alt="Reminder shown when a restricted app is opened">
 
-The installed-app picker was cancelled. This version retains **TikTok, Facebook, Instagram, YouTube, and Reddit** as the fixed options.
+## Built with
 
-### Restriction notice
+| Component | Technology |
+|---|---|
+| Interface and application logic | Flutter and Dart |
+| Android blocking and notifications | Kotlin |
+| State management | Provider |
+| Task persistence | Local JSON storage |
+| Proof photos | App-private files |
+| App-selection preferences | SharedPreferences |
 
-<img src="docs/screenshots/blocking-notice.png" alt="That app is restricted during your focus session" width="575">
+The project includes **40 automated tests** covering storage, completion, photo handling, startup, and history, including failure and recovery cases.
 
-## Requirements
+## Try the prototype
 
-- Flutter **3.50.3** (Dart bundled with Flutter).
-- Android SDK, platform/build tools for API **36**, and NDK **28.2.13676358**.
-- JDK **21** for the Android build.
-- A physical Android phone with USB debugging enabled. No emulator is required.
-
-The Android project uses AGP 9.3.1, Kotlin 2.4.20, and Gradle 9.5.0. Use `flutter doctor -v` to validate your local setup. Other toolchain versions have not been verified for this checkout.
-
-## Quick start
-
-Run these commands from the repository root:
+With Flutter and the Android build tools installed, connect a physical Android phone with USB debugging enabled:
 
 ```sh
 flutter pub get
-flutter test
-flutter analyze --no-fatal-infos
-flutter devices
-flutter run -d YOUR_DEVICE_ID
+flutter run
 ```
 
-No Firebase project, API key, cloud account, or environment secret is required.
-
-### Build an ARM64 APK
-
-```sh
-flutter build apk --release --target-platform android-arm64
-adb -s YOUR_DEVICE_ID install -r build/app/outputs/flutter-apk/app-release.apk
-```
-
-The release build currently uses the local debug signing key for sideload testing. It is **not configured for Play Store distribution**. Select a different target for a non-ARM64 device.
-
-### Windows development shell
-
-If Flutter and Java are already on PATH, use your existing terminal. Alternatively:
-
-1. Copy `scripts/dev-env.example.cmd` to `scripts/dev-env.local.cmd`.
-2. Set your local SDK/JDK paths in the copied file.
-3. Open `scripts/dev-shell.cmd`.
-
-The local environment file and generated Android `local.properties` are ignored by Git. The environment file for the current laptop is already configured, but it must not be committed.
-
-## Tests and checks
+To run the automated tests:
 
 ```sh
 flutter test
-flutter analyze --no-fatal-infos
-git diff --check
 ```
 
-Tests cover local persistence, serialized writes, failed/corrupt/interrupted storage, UTF-8 recovery, photo ownership and cleanup, completion, bootstrap, and offline history views. Widget camera tests use an explicitly injected fixture; they do not replace real-camera testing.
+## Prototype scope
 
-The current Flutter SDK reports framework deprecation **info** messages. `--no-fatal-infos` allows those while retaining failures on warnings and errors. A GitHub Actions workflow is included for tests and analysis; inspect the latest [Actions run](https://github.com/Joyaaall/FocusLock/actions) rather than assuming a local test pass establishes remote CI success.
+This version demonstrates the task → focus → photo → completion flow.
 
-For manual phone checks, storage behavior, and limitations, read [OFFLINE_README.md](OFFLINE_README.md).
+AI before-and-after photo comparison, game rewards, and an installed-app picker are not implemented. In-app emergency exit and automatic-release safeguards also remain future work, so app blocking should be demonstrated in a controlled setting rather than treated as production-ready lockdown software.
 
-## Project layout
-
-```text
-lib/
-  models/        Task and app-selection models
-  providers/     Local task state and existing focus/blocking state
-  screens/       Task, focus, proof, history, and settings UI
-  services/      Local repository, photo storage, camera, native channels
-  widgets/       Reusable UI
-android/         Native Android blocking and notifications
-test/            Automated tests
-scripts/         Portable development shell and local-config example
-docs/upstream/   Original upstream README, retained for attribution
-```
 
