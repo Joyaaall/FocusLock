@@ -9,4 +9,4 @@ This local prototype is based on **Kyeom-1/FocusLock**:
 
 No license file was found in the inspected upstream checkout. Public visibility of source is not a license grant. Upstream reuse/distribution permission remains unresolved; obtain permission or clarify licensing before publicly publishing or redistributing this derived project.
 
-No replacement license has been added, and these local changes do not claim ownership of the upstream code or its assets. The original Git history and upstream remote are retained. This repository has not been pushed or published by the assistant.
+No replacement license has been added, and these changes do not claim ownership of the upstream code or its assets. The original Git history and upstream remote are retained. The owner's publication destination is [Joyaaall/FocusLock](https://github.com/Joyaaall/FocusLock); publication does not resolve or change the permission status above.

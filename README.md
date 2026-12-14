@@ -15,6 +15,33 @@ An Android, local-first task-and-photo prototype that forms the foundation of a 
 
 Photos are **self-confirmed evidence, not AI-verified proof**. The application no longer uses Firebase, Google sign-in, Cloudinary uploads, or runtime font downloads. The tested release APK does not request Android's Internet permission.
 
+## Screenshots
+
+Real-device screenshots supplied by the tester. Status/navigation bars were cropped, and the restriction notice is shown without the personal home screen or calendar. These images document the UI; they do not establish every persistence or safety acceptance check.
+
+<table>
+  <tr><th>Dashboard</th><th>Task list</th></tr>
+  <tr>
+    <td><img src="docs/screenshots/dashboard.png" alt="Offline dashboard with completed tasks" width="260"></td>
+    <td><img src="docs/screenshots/task-list.png" alt="A pending clean-the-room task" width="260"></td>
+  </tr>
+  <tr><th>Create a task</th><th>Focus session</th></tr>
+  <tr>
+    <td><img src="docs/screenshots/create-task.png" alt="Task creation with priority, duration, and photo evidence options" width="260"></td>
+    <td><img src="docs/screenshots/focus-session.png" alt="Active focus countdown for the cleaning task" width="260"></td>
+  </tr>
+</table>
+
+### Hardcoded app selection
+
+<img src="docs/screenshots/settings.png" alt="Settings with the five fixed distraction-app options" width="300">
+
+The installed-app picker was cancelled. This version retains **TikTok, Facebook, Instagram, YouTube, and Reddit** as the fixed options.
+
+### Restriction notice
+
+<img src="docs/screenshots/blocking-notice.png" alt="That app is restricted during your focus session" width="575">
+
 ## Requirements
 
 - Flutter **3.50.3** (Dart bundled with Flutter).
@@ -67,7 +94,7 @@ git diff --check
 
 Tests cover local persistence, serialized writes, failed/corrupt/interrupted storage, UTF-8 recovery, photo ownership and cleanup, completion, bootstrap, and offline history views. Widget camera tests use an explicitly injected fixture; they do not replace real-camera testing.
 
-The current Flutter SDK reports framework deprecation **info** messages. `--no-fatal-infos` allows those while retaining failures on warnings and errors. A GitHub Actions workflow is included for tests and analysis; it has not been run on a remote repository yet.
+The current Flutter SDK reports framework deprecation **info** messages. `--no-fatal-infos` allows those while retaining failures on warnings and errors. A GitHub Actions workflow is included for tests and analysis; inspect the latest [Actions run](https://github.com/Joyaaall/FocusLock/actions) rather than assuming a local test pass establishes remote CI success.
 
 For manual phone checks, storage behavior, and limitations, read [OFFLINE_README.md](OFFLINE_README.md).
 
@@ -98,6 +125,6 @@ Uninstalling or clearing app storage removes local tasks and photos. If Android 
 
 ## GitHub handoff and attribution
 
-This is a **local repository**, not a published GitHub project. `upstream` points to the original repository; no personal `origin` has been configured. See [GITHUB_HANDOFF.md](GITHUB_HANDOFF.md) for publishing steps.
+Development repository: [Joyaaall/FocusLock](https://github.com/Joyaaall/FocusLock). The original author's repository remains configured separately as `upstream`; `origin` is the owner's repository. See [GITHUB_HANDOFF.md](GITHUB_HANDOFF.md) for remote and maintenance details.
 
 **Upstream reuse/distribution permission is unresolved because no license was found in the inspected upstream checkout.** No license has been invented or assigned to the original code. Resolve that permission before public publication or redistribution. See [ATTRIBUTION.md](ATTRIBUTION.md).
