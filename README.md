@@ -1,7 +1,5 @@
 # FocusLock Offline
 
-An Android, local-first task-and-photo prototype that forms the foundation of a chore-game app. Built with Flutter and native Kotlin, based on [Kyeom-1/FocusLock](https://github.com/Kyeom-1/FocusLock).
-
 > **Prototype safety:** Leave Accessibility/app blocking disabled while testing this storage milestone. The inherited blocker does not yet have the planned emergency-exit and expiry safeguards.
 
 ## What works
