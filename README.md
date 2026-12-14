@@ -111,18 +111,3 @@ scripts/         Portable development shell and local-config example
 docs/upstream/   Original upstream README, retained for attribution
 ```
 
-## Not implemented yet
-
-- AI before/after comparison or automatic cleaning approval.
-- The Desk Goblin, XP, restored game rooms, or other game rewards.
-- A picker for every installed app; the inherited app list is still fixed.
-- New blocker safety, session expiry, or reliable active-session restoration.
-- Cloud sync, export, or additional app-level file encryption.
-
-Uninstalling or clearing app storage removes local tasks and photos. If Android terminates the app during camera capture, reopen the task and take a fresh photo; unidentified abandoned captures are not assigned to another task.
-
-## GitHub handoff and attribution
-
-Development repository: [Joyaaall/FocusLock](https://github.com/Joyaaall/FocusLock). The original author's repository remains configured separately as `upstream`; `origin` is the owner's repository. See [GITHUB_HANDOFF.md](GITHUB_HANDOFF.md) for remote and maintenance details.
-
-**Upstream reuse/distribution permission is unresolved because no license was found in the inspected upstream checkout.** No license has been invented or assigned to the original code. Resolve that permission before public publication or redistribution. See [ATTRIBUTION.md](ATTRIBUTION.md).
